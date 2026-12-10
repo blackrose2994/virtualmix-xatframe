@@ -190,3 +190,862 @@ body.is-preview .central-space {border:2px dashed #ffc85777;background:#8d95b216
   color: #eaf7ff;
   font: 12px/1.24 Arial, sans-serif;
   pointer-events: none;
+}
+.vm-schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 5px 2px 7px;
+  text-align: center;
+  border-bottom: 1px solid rgba(0,170,255,.26);
+}
+.vm-schedule-head strong {font-size: clamp(9px,.78vw,12px);letter-spacing:.08em;color:#7ad9ff;text-shadow:0 0 10px #00aaff85;}
+.vm-schedule-head span {font-size:10px;opacity:.8;white-space:nowrap;}
+.vm-schedule-list {min-height:0;flex:1;overflow:hidden;padding:5px 1px;display:flex;flex-direction:column;gap:5px;}
+.vm-schedule-entry {display:grid;grid-template-columns:clamp(25px,2.5vw,37px) minmax(0,1fr);gap:7px;align-items:center;
+  min-width:0;padding:5px 6px;border:1px solid rgba(0,170,255,.19);border-radius:9px;
+  background:linear-gradient(110deg,#071828d9,#091020e0);}
+.vm-schedule-entry.is-current {border-color:#ff952f; background:linear-gradient(110deg,#2b1b13ee,#0b1b2aea);box-shadow:0 0 10px #ff6a0040,inset 3px 0 #ff9500;}
+.vm-schedule-entry.is-canceled {opacity:.48;}
+.vm-schedule-avatar {width:clamp(25px,2.5vw,37px);height:clamp(25px,2.5vw,37px);border-radius:50%;object-fit:cover;
+  border:1px solid #00aaff8a;background:#0b3045;box-shadow:0 0 7px #00aaff33;}
+.vm-schedule-avatar-fallback {display:grid;place-items:center;color:#8ddbff;font-size:16px;font-weight:bold;}
+.vm-schedule-entry.is-current .vm-schedule-avatar {border-color:#ff9426;}
+.vm-schedule-info {min-width:0;display:flex;flex-direction:column;gap:2px;}
+.vm-schedule-time {font-size:clamp(9px,.7vw,11px);color:#8bcdf2;font-weight:700;white-space:nowrap;}
+.vm-schedule-entry.is-current .vm-schedule-time {color:#ffbb83;}
+.vm-schedule-presenter {display:block;min-width:0;max-width:100%;font-size:clamp(10px,.78vw,13px);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vm-schedule-now {display:inline-block;margin-left:5px;color:#ffb269;font-size:9px;letter-spacing:.04em;}
+.vm-schedule-status {padding:11px 4px;text-align:center;color:#add2ea;font-size:11px;}
+.vm-schedule-status:empty {display:none;}
+.vm-schedule-footer {padding-top:5px;text-align:center;letter-spacing:.07em;font-size:8px;opacity:.55;border-top:1px solid #00aaff29;}
+@media(max-width:1250px) {
+ .side__schedule {inset:14px 4px 14px;}
+ .vm-schedule-head {padding:2px 0 4px;}
+ .vm-schedule-entry {padding:4px 3px;gap:4px;grid-template-columns:25px minmax(0,1fr);}
+ .vm-schedule-avatar {width:25px;height:25px;}
+ .vm-schedule-footer {font-size:7px;}
+}
+@media(max-height:700px) {.side__schedule {inset:13px 4px 12px;}.vm-schedule-footer {display:none;}.vm-schedule-list {gap:3px;}.vm-schedule-entry {padding-top:3px;padding-bottom:3px;}}
+
+
+/* Godziny po lewej, status po prawej */
+.vm-schedule-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.vm-schedule-now {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+
+/* =========================================
+   VIRTUALMIX — EKIPA XATFRAME
+   ========================================= */
+
+.side__team[hidden] {
+  display: none !important;
+}
+
+.side__team {
+  position: absolute;
+  z-index: 7;
+  inset: 44px 7px 39px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #eaf7ff;
+  font-family: Arial, sans-serif;
+  pointer-events: none;
+}
+
+.vm-team-head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 2px 9px;
+  text-align: center;
+  border-bottom: 1px solid rgba(0,170,255,.28);
+}
+
+.vm-team-head strong {
+  color: #7ad9ff;
+  font-size: clamp(10px,.85vw,13px);
+  letter-spacing: .1em;
+  text-shadow: 0 0 12px #00aaff99;
+}
+
+.vm-team-head span {
+  color: #9cbfd9;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.vm-team-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 1px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 4%,
+    black 94%,
+    transparent 100%
+  );
+}
+
+.vm-team-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.vm-team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 5px 1px 14px;
+}
+
+.vm-team-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid rgba(0,170,255,.25);
+  border-radius: 12px;
+  background:
+    linear-gradient(120deg,
+      rgba(0,102,180,.19),
+      rgba(4,10,25,.91) 80%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    inset 3px 0 rgba(0,170,255,.35);
+}
+
+.vm-team-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(0,170,255,.7);
+  background: #09243c;
+  box-shadow: 0 0 12px #00aaff33;
+}
+
+.vm-team-avatar-fallback {
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 18px;
+  color: #8ddbff;
+}
+
+.vm-team-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vm-team-nick {
+  color: #fff;
+  font-size: clamp(11px,.85vw,14px);
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 10px #00aaff77;
+}
+
+.vm-team-meta {
+  color: #a0c5de;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vm-team-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vm-team-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+
+.vm-team-badge--vacation {
+  color: #ffd7cb;
+  border: 1px solid #ff6a0066;
+  background: #ff6a0025;
+}
+
+.vm-team-badge--guest {
+  color: #baffdd;
+  border: 1px solid #24dc8866;
+  background: #24dc8825;
+}
+
+.vm-team-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 2px 0;
+  border-top: 1px solid #00aaff29;
+  color: #7ca4be;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.vm-team-message {
+  padding: 20px 5px;
+  text-align: center;
+  color: #a8d7f0;
+  font-size: 11px;
+}
+
+@media (max-width:1250px) {
+  .side__team {
+    inset: 14px 4px 14px;
+  }
+
+  .vm-team-card {
+    grid-template-columns: 32px minmax(0,1fr);
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .vm-team-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .vm-team-nick {
+    font-size: 10px;
+  }
+
+  .vm-team-meta {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .vm-team-viewport {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* =========================================
+   EKIPA VIRTUALMIX — KOMPAKTOWE KARTY
+   ========================================= */
+
+.vm-team-viewport {
+  padding: 4px 1px;
+  mask-image: none;
+}
+
+.vm-team-list {
+  gap: 5px;
+  padding: 2px 1px;
+}
+
+.vm-team-card {
+  grid-template-columns: 32px minmax(0,1fr);
+  gap: 7px;
+  padding: 5px 7px;
+  min-height: 43px;
+  border-radius: 8px;
+}
+
+.vm-team-avatar {
+  width: 32px;
+  height: 32px;
+  border-width: 1px;
+}
+
+.vm-team-avatar-fallback {
+  font-size: 14px;
+}
+
+.vm-team-details {
+  min-width: 0;
+  gap: 2px;
+}
+
+.vm-team-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.vm-team-nick {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.vm-team-meta {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.vm-team-badges {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.vm-team-badge {
+  padding: 2px 4px;
+  font-size: 7px;
+  border-radius: 4px;
+}
+
+.vm-team-head {
+  padding: 3px 2px 6px;
+}
+
+.vm-team-footer {
+  padding-top: 5px;
+}
+
+/* Na mniejszych ekranach */
+@media (max-width:1250px) {
+  .vm-team-card {
+    grid-template-columns: 27px minmax(0,1fr);
+    min-height: 37px;
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .vm-team-avatar {
+    width: 27px;
+    height: 27px;
+  }
+
+  .vm-team-nick {
+    font-size: 10px;
+  }
+
+  .vm-team-meta {
+    font-size: 8px;
+  }
+
+  .vm-team-badge {
+    font-size: 6px;
+    padding: 2px 3px;
+  }
+}
+
+
+/* EKIPA — liczba osób obok nagłówka */
+.vm-team-head {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
+.vm-team-head strong {
+  white-space: nowrap;
+}
+
+.vm-team-head span {
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: .8;
+}
+
+
+/* =========================================
+   VIRTUALMIX — MINI LIVE PREVIEW
+   ========================================= */
+
+.side__live[hidden] {
+  display: none !important;
+}
+
+.side__live {
+  position: absolute;
+  z-index: 7;
+  inset: 44px 7px 39px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff1e6;
+  font-family: Arial, sans-serif;
+}
+
+.vm-live-head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px 10px;
+  border-bottom: 1px solid #ff6a0040;
+  text-align: center;
+}
+
+.vm-live-head strong {
+  color: #ffad64;
+  font-size: clamp(10px,.85vw,13px);
+  letter-spacing: .1em;
+  text-shadow: 0 0 12px #ff6a0099;
+}
+
+.vm-live-head span {
+  color: #d4a889;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.vm-live-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 9px 0;
+  overflow: hidden;
+  border: 1px solid #ff6a0066;
+  border-radius: 11px;
+  background: #02040a;
+  box-shadow:
+    0 0 18px #ff6a0026,
+    inset 0 0 24px #ff6a0020;
+}
+
+.vm-live-screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #02040a;
+  pointer-events: none;
+}
+
+.vm-live-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 2px 0;
+  border-top: 1px solid #ff6a0038;
+  color: #dfa37c;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+/* Mniejsze ekrany — jak ramówka i ekipa */
+@media (max-width:1250px) {
+  .side__live {
+    inset: 14px 4px 14px;
+  }
+
+  .vm-live-head {
+    padding: 3px 2px 6px;
+  }
+
+  .vm-live-screen {
+    margin: 5px 0;
+  }
+}
+
+
+/* =========================================
+   VIRTUALMIX — JEDNA WYSOKOŚĆ FOOTERÓW
+   RAMÓWKA / EKIPA / LIVE
+   ========================================= */
+
+/* Identyczne położenie zawartości paneli */
+.side__schedule,
+.side__team,
+.side__live {
+  bottom: 39px;
+}
+
+/* Każdy footer ma tę samą wysokość */
+.side__schedule .vm-team-footer,
+.side__team .vm-team-footer,
+.side__live .vm-team-footer,
+.vm-schedule-footer,
+.vm-live-footer {
+  flex: 0 0 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 5px 2px 0;
+  margin: 0;
+  box-sizing: border-box;
+  align-items: flex-start;
+}
+
+/* Licznik ekipy nie wpływa na wysokość footera */
+[data-team-page] {
+  display: block;
+  line-height: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Zachowujemy jednakową pozycję
+   również na mniejszych ekranach */
+@media (max-width: 1250px) {
+  .side__schedule,
+  .side__team,
+  .side__live {
+    bottom: 14px;
+  }
+}
+
+@media (max-height: 700px) {
+  .side__schedule,
+  .side__team,
+  .side__live {
+    bottom: 12px;
+  }
+}
+/* LIVE — bez dodatkowego iframe */
+.vm-live-screen { position: relative; background: #02040a; }
+#vm-live-video { width:100%; height:100%; display:block; object-fit:contain; background:#000; pointer-events:none; }
+.vm-live-placeholder { position:absolute; inset:0; z-index:2; display:flex; justify-content:center; align-items:center; text-align:center; padding:12px; background:#02040a; color:#ffc18e; font-weight:800; font-size:clamp(10px,.85vw,13px); line-height:1.5; pointer-events:none; }
+.vm-live-placeholder[hidden] { display:none!important; }
+
+
+/* =========================================
+   VIRTUALMIX — LIVE CZYSTY OBRAZ
+   ========================================= */
+
+/* Ukrywamy ozdobne nakładki tylko nad LIVE */
+.side--right .side__mesh,
+.side--right .side__edge {
+  pointer-events: none;
+}
+
+/* Panel transmisji nad dekoracjami */
+.side__live {
+  z-index: 15;
+  isolation: isolate;
+}
+
+/* Ramka podglądu */
+.side__live .vm-live-screen {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgba(255,106,0,.65);
+  border-radius: 11px;
+  box-shadow: 0 0 18px rgba(255,106,0,.22);
+}
+
+/* Obraz z kamery */
+.side__live #vm-live-video {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: #000;
+  opacity: 1;
+
+  filter: none;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+/* Komunikat tylko przy braku obrazu */
+.side__live .vm-live-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #02040a;
+}
+
+.side__live .vm-live-placeholder[hidden] {
+  display: none !important;
+}
+
+/* Scanlines zostają w tle,
+   ale nie nakładają się na obraz LIVE */
+.scanlines {
+  z-index: 2;
+}
+
+/* ===================================================
+   RAMÓWKA: prawdziwie płynny przesuw całej listy.
+   Karty zachowują pełną wysokość, nawet przy małym panelu.
+   =================================================== */
+.side__schedule .vm-schedule-list {
+  display: block !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden !important;
+  padding: 5px 1px;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+.side__schedule .vm-schedule-track {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 5px;
+  width: 100%;
+  height: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.side__schedule .vm-schedule-track > .vm-schedule-entry {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+}
+
+/* Ramówka: zapas pod ostatnią audycją przy dolnym zawróceniu. */
+.side__schedule .vm-schedule-track {
+  padding-bottom: 0px;
+  box-sizing: border-box;
+}
+
+/* FACEBOOK — prawy pomarańczowy panel (zakładka 6) */
+.side__posts[hidden] { display:none!important; }
+.side__posts {
+  position:absolute; z-index:15; inset:44px 7px 39px;
+  display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  color:#fff4e9; font:12px/1.38 Arial,sans-serif; pointer-events:none;
+}
+.vm-posts-head { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+  gap:5px; border-bottom:1px solid #ff6a004c; padding:4px 2px 9px;
+  font-size:clamp(9px,.8vw,12px); color:#ffb783; letter-spacing:.06em; }
+.vm-posts-head span {font-size:9px; color:#f2b88f;white-space:nowrap;}
+.vm-posts-status {font-size:11px;color:#ffc89f;text-align:center;padding:9px 3px;}
+.vm-posts-status:empty {display:none;}
+.vm-posts-viewport {flex:1 1 auto;min-height:0;overflow:hidden;padding:5px 1px;}
+.vm-posts-track {display:flex;flex-direction:column;gap:10px;width:100%;height:max-content;will-change:transform;}
+.vm-post-card {flex:none;min-width:0;padding:9px;border:1px solid #ff822e50;
+  border-radius:11px;background:linear-gradient(135deg,#21140ff2,#0b101efa);
+  box-shadow:inset 3px 0 #ff7a3666,inset 0 1px #ffffff0d;overflow:hidden;}
+.vm-post-head {display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.vm-post-logo {display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;
+  color:white;font-weight:900;font-size:16px;background:linear-gradient(135deg,#ff6a00,#b43f08);}
+.vm-post-author {display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;}
+.vm-post-author strong {font-size:11px;color:#fff;}
+.vm-post-author time {font-size:9px;color:#f5ac79;}
+.vm-post-fb {font:bold 17px Arial;color:#8eb8ff;}
+.vm-post-body {white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:#f6e6db;font-size:clamp(10px,.78vw,12px);line-height:1.48;}
+.vm-post-photo {display:block;width:100%;height:auto;max-height:190px;object-fit:contain;
+ margin-top:8px;border-radius:7px;border:1px solid #ff6a003d;background:#070810;}
+.vm-posts-footer {flex:0 0 auto;padding:6px 2px 0;border-top:1px solid #ff6a0040;
+ font-size:8px;font-weight:800;letter-spacing:.08em;color:#df9b68;text-align:center;}
+@media(max-width:1250px){.side__posts {inset:14px 4px 14px;} .vm-post-card {padding:6px;} .vm-post-photo {max-height:120px;}}
+@media(max-height:700px){.side__posts{inset:12px 4px 12px;}.vm-post-photo {max-height:110px;}}
+@media(prefers-reduced-motion:reduce){.vm-posts-viewport{overflow:auto;scrollbar-width:thin;}}
+
+
+/* ==========================================================
+   V23 — WSPÓLNE NAGŁÓWKI I STOPKI PANELI XATFRAME
+   ========================================================== */
+.side__schedule .vm-schedule-head,
+.side__team .vm-team-head,
+.side__live .vm-live-head,
+.side__posts .vm-posts-head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, .45vw, 8px);
+  padding: 5px 2px 8px;
+  min-width: 0;
+  text-align: center;
+}
+.side__schedule .vm-schedule-head,
+.side__team .vm-team-head { border-bottom: 1px solid rgba(0,170,255,.28); }
+.side__live .vm-live-head,
+.side__posts .vm-posts-head { border-bottom: 1px solid rgba(255,106,0,.3); }
+.side__schedule .vm-schedule-head strong,
+.side__team .vm-team-head strong,
+.side__live .vm-live-head strong,
+.side__posts .vm-posts-head strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  letter-spacing: .06em;
+  font-size: clamp(8px, .75vw, 12px);
+}
+.side__schedule .vm-schedule-head span,
+.side__team .vm-team-head span,
+.side__posts .vm-posts-head span {
+  flex: 0 0 auto;
+  font-size: clamp(8px, .65vw, 10px);
+  white-space: nowrap;
+  opacity: .88;
+}
+.side__schedule .vm-team-footer,
+.side__team .vm-team-footer,
+.side__live .vm-team-footer,
+.side__posts .vm-posts-footer {
+  flex: 0 0 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 5px 2px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  font-size: clamp(7px, .6vw, 9px);
+  font-weight: 800;
+  letter-spacing: .065em;
+  line-height: 12px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.side__schedule .vm-team-footer,
+.side__team .vm-team-footer { border-top: 1px solid rgba(0,170,255,.22); color: #92cbea; }
+.side__live .vm-team-footer,
+.side__posts .vm-posts-footer { border-top: 1px solid rgba(255,106,0,.28); color: #e4a779; }
+.side__team [data-team-page] { display: inline; flex: 0 0 auto; line-height: 12px; color: #cceeff; }
+@media (max-width: 1250px) {
+ .side__schedule .vm-schedule-head,
+ .side__team .vm-team-head,
+ .side__live .vm-live-head,
+ .side__posts .vm-posts-head { padding: 3px 1px 6px; gap: 4px; }
+}
+@media (max-width: 900px) {
+ .side__schedule .vm-team-footer,
+ .side__team .vm-team-footer,
+ .side__live .vm-team-footer,
+ .side__posts .vm-posts-footer { letter-spacing: 0; font-size: 7px; gap: 3px; }
+}
+
+.side__schedule .vm-team-footer,
+.side__team .vm-team-footer,
+.side__live .vm-team-footer,
+.side__posts .vm-posts-footer {
+  flex: 0 0 15px;
+  height: 15px;
+  min-height: 15px;
+  padding: 2px 1px 0;
+  align-items: center;
+  line-height: 11px;
+}
+/* Minimalnie ciaśniejszy nagłówek bez zmiany kroju pisma. */
+.side__schedule .vm-schedule-head,
+.side__team .vm-team-head,
+.side__live .vm-live-head,
+.side__posts .vm-posts-head { padding-top: 3px; padding-bottom: 5px; }
+
+/* VIRTUALMIX — precyzyjna korekta stopki o 5px */
+
+.side__schedule,
+.side__team,
+.side__live,
+.side__posts {
+    bottom: 34px;
+}
+
+.side__schedule .vm-team-footer,
+.side__team .vm-team-footer,
+.side__live .vm-team-footer,
+.side__posts .vm-posts-footer {
+    flex: 0 0 18px;
+    height: 18px;
+    min-height: 18px;
+    padding: 5px 2px 0;
+    transform: none;
+}
+
+@media (max-width: 1250px) {
+    .side__schedule,
+    .side__team,
+    .side__live,
+    .side__posts {
+        bottom: 9px;
+    }
+}
+
+@media (max-height: 700px) {
+    .side__schedule,
+    .side__team,
+    .side__live,
+    .side__posts {
+        bottom: 7px;
+    }
+}
+
+.vm-post-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-indent: 0;
+    padding: 0;
+    transform: none;
+  padding-bottom: 2px;
+padding-left: 1px;
+}
+
+.vm-post-logo::first-letter {
+    font-size: 16px;
+}
+
+.vm-post-logo {
+    font-size: 0 !important;
+}
+
+.vm-post-logo::after {
+    content: "♫";
+    font-size: 18px;
+    line-height: 1;
+    display: block;
+    transform: translate(-2px, -2px);
+}
